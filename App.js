@@ -1,39 +1,100 @@
 import { NavigationContainer } from "@react-navigation/native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import MoviesList from "./components/MoviesList";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { Provider, useSelector } from "react-redux";
+import storeToolKit from "./Store/store";
+import MoviesList from "./pages/MoviesList";
 import MovieDetails from "./pages/MovieDetails";
-// import { createDrawerNavigator } from "@react-navigation/drawer";
+import FavMovies from "./pages/FavMovies";
+import { Icon } from "./components/Icon";
+import SplashScreen from "./pages/SplashScreen";
+import Camera from "./components/Camera";
+import Settings from "./pages/Settings";
 
-export default function App() {
-  const Tab = createBottomTabNavigator();
-  const Stack = createNativeStackNavigator();
-  // const Drawer = createDrawerNavigator();
-  const MainStack = () => {
-    return (
-    <Stack.Navigator screenOptions={{headerShown: false}}>
-      <Stack.Screen name="Movies" component={MoviesList}/>
-      <Stack.Screen name="Details" component={MovieDetails}/>
-    </Stack.Navigator>
-    )
-  }
+const RootStack = createNativeStackNavigator();
+const Tab = createBottomTabNavigator();
+const HomeStack = createNativeStackNavigator();
+
+function HomeStackScreen() {
+  return (
+    <HomeStack.Navigator screenOptions={{ headerShown: false }}>
+      <HomeStack.Screen name="MoviesList" component={MoviesList} />
+      <HomeStack.Screen name="Details" component={MovieDetails} />
+    </HomeStack.Navigator>
+  );
+}
+
+function MainTabs() {
+  const myContent = useSelector((state) => state.langReducer.content);
+  const myTheme = useSelector((state) => state.themeReducer.theme);
+  const isDark = myTheme === "dark";
+  const backgroundColor = isDark ? "#121212" : "#fff";
+  const textColor = isDark ? "#fff" : "#2e2e2eff";
+
+  return (
+    <Tab.Navigator
+      screenOptions={{
+        headerStyle: { backgroundColor },
+        headerTintColor: textColor,
+        tabBarActiveTintColor: isDark ? "#FFD700" : "#1E90FF",
+        tabBarInactiveTintColor: "gray",
+        tabBarStyle: { backgroundColor },
+      }}
+    >
+      <Tab.Screen
+        name={"Home"}
+        component={HomeStackScreen}
+        options={{
+          title: myContent.home,
+          tabBarLabel: "",
+          tabBarIcon: ({ color, size }) => (
+            <Icon name="home-outline" color={color} size={size} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Favorites"
+        component={FavMovies}
+        options={{
+          title: myContent.favorits,
+          tabBarLabel: "",
+          tabBarIcon: ({ color, size }) => (
+            <Icon name="heart-outline" color={color} size={size} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Settings"
+        component={Settings}
+        options={{
+          title: myContent.settings,
+          tabBarLabel: "",
+          tabBarIcon: ({ color, size }) => (
+            <Icon name="settings" color={color} size={size} />
+          ),
+        }}
+      />
+    </Tab.Navigator>
+  );
+}
+
+function AppContent() {
   return (
     <NavigationContainer>
-      <Tab.Navigator>
-        <Tab.Screen name="Home" component={MainStack}/>
-      </Tab.Navigator>
-      {/* <Drawer.Navigator>
-        <Drawer.Screen name="Home" component={MainStack}/>
-      </Drawer.Navigator> */}
+      <RootStack.Navigator screenOptions={{ headerShown: false }}>
+        <RootStack.Screen name="Splash" component={SplashScreen} />
+        <RootStack.Screen name="MainTabs" component={MainTabs} />
+        <RootStack.Screen name="Details" component={MovieDetails} />
+        <RootStack.Screen name="Camera" component={Camera} />
+      </RootStack.Navigator>
     </NavigationContainer>
   );
 }
 
-// const styles = StyleSheet.create({
-//   container: {
-//     flex: 1,
-//     backgroundColor: '#fff',
-//     alignItems: 'center',
-//     justifyContent: 'center',
-//   },
-// });
+export default function App() {
+  return (
+    <Provider store={storeToolKit}>
+      <AppContent />
+    </Provider>
+  );
+}
